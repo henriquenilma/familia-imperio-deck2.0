@@ -1,0 +1,233 @@
+index.html<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Família Império • Gerador Inteligente de Deck</title>
+
+<style>
+body{
+    background:#0e1a2b;
+    color:#fff;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    padding:20px;
+}
+h1{ color:#f5c542; }
+input,button{
+    padding:10px;
+    font-size:16px;
+    margin:5px;
+    border-radius:6px;
+    border:none;
+}
+button{
+    background:#f5c542;
+    cursor:pointer;
+    font-weight:bold;
+}
+#deck, #explicacao{
+    margin-top:20px;
+    padding:15px;
+    background:#1b2c45;
+    border-radius:10px;
+    text-align:left;
+}
+.carta{
+    background:#243a5e;
+    margin:6px 0;
+    padding:10px;
+    border-radius:6px;
+}
+.star{ color:gold; }
+.star-off{ color:#555; }
+footer{
+    margin-top:30px;
+    font-size:14px;
+    color:#ccc;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔️ Família Império ⚔️</h1>
+<p>Digite o nome de qualquer carta do Clash Royale</p>
+
+<input id="busca" placeholder="Ex: P.E.K.K.A, Golem, Balão">
+<button onclick="gerarDeck()">Gerar Deck Inteligente</button>
+
+<div id="deck"></div>
+<div id="explicacao"></div>
+
+<footer>
+Site oficial • Família Império • Clash Royale
+</footer>
+
+<script>
+// BASE DE CARTAS (COM DICAS + FORÇA + DEFESA)
+const cartas = {
+"P.E.K.K.A":{
+    tipo:"defesa",
+    arena:"Arena 10+",
+    forca:5,
+    defesa:5,
+    dica:"Use para defender tanques e depois formar contra-ataque com suporte."
+},
+"Golem":{
+    tipo:"tanque",
+    arena:"Arena 11+",
+    forca:5,
+    defesa:4,
+    dica:"Coloque atrás da torre e construa o push aos poucos."
+},
+"Balão":{
+    tipo:"ataque",
+    arena:"Arena 6+",
+    forca:4,
+    defesa:2,
+    dica:"Sempre combine com feitiço ou carta de suporte."
+},
+"Mega Cavaleiro":{
+    tipo:"controle",
+    arena:"Arena 10+",
+    forca:4,
+    defesa:4,
+    dica:"Ótimo para parar ataques em massa e iniciar pressão."
+},
+"Corredor":{
+    tipo:"ataque",
+    arena:"Arena 4+",
+    forca:4,
+    defesa:2,
+    dica:"Ciclo rápido e pressão constante."
+},
+"Mineiro":{
+    tipo:"controle",
+    arena:"Arena 6+",
+    forca:4,
+    defesa:3,
+    dica:"Varie posições para confundir o inimigo."
+},
+"Sparky":{
+    tipo:"explosivo",
+    arena:"Arena 11+",
+    forca:5,
+    defesa:3,
+    dica:"Proteja contra resets e limpe tropas."
+},
+"Lava Hound":{
+    tipo:"aéreo",
+    arena:"Arena 9+",
+    forca:4,
+    defesa:3,
+    dica:"Ataque aéreo lento e poderoso."
+},
+"Mago":{
+    tipo:"suporte",
+    arena:"Arena 5+",
+    forca:3,
+    defesa:3,
+    dica:"Use atrás do tanque para limpar tropas."
+},
+"Canhão":{
+    tipo:"defesa",
+    arena:"Arena 3+",
+    forca:2,
+    defesa:4,
+    dica:"Posicione no centro para puxar tanques."
+},
+"Zap":{
+    tipo:"feitiço",
+    arena:"Arena 1+",
+    forca:3,
+    defesa:3,
+    dica:"Reseta tropas e elimina enxames."
+},
+"Arqueiras":{
+    tipo:"suporte",
+    arena:"Arena 1+",
+    forca:2,
+    defesa:3,
+    dica:"Boa defesa aérea barata."
+},
+"Bola de Fogo":{
+    tipo:"feitiço",
+    arena:"Arena 3+",
+    forca:4,
+    defesa:3,
+    dica:"Valorize sempre atingir múltiplas tropas."
+}
+};
+
+// GERADOR INTELIGENTE
+function gerarDeck(){
+    const entrada = document.getElementById("busca").value.trim();
+    if(!cartas[entrada]){
+        alert("Carta não encontrada na base.");
+        return;
+    }
+
+    let deck = [entrada];
+    let tipos = new Set([cartas[entrada].tipo]);
+
+    let nomes = Object.keys(cartas);
+    while(deck.length < 8){
+        let c = nomes[Math.floor(Math.random()*nomes.length)];
+        if(!deck.includes(c)){
+            // evita deck todo igual
+            if(tipos.size < 4 || !tipos.has(cartas[c].tipo)){
+                deck.push(c);
+                tipos.add(cartas[c].tipo);
+            }
+        }
+    }
+
+    mostrarDeck(deck);
+    explicarDeck(deck);
+}
+
+// MOSTRAR ESTRELAS
+function estrelas(n){
+    let s="";
+    for(let i=0;i<5;i++){
+        s+= i<n ? "<span class='star'>★</span>" : "<span class='star-off'>★</span>";
+    }
+    return s;
+}
+
+// MOSTRAR DECK
+function mostrarDeck(deck){
+    let html="<h2>Deck Gerado</h2>";
+    deck.forEach(c=>{
+        let d=cartas[c];
+        html+=`
+        <div class="carta">
+            <b>${c}</b><br>
+            Força: ${estrelas(d.forca)}<br>
+            Defesa: ${estrelas(d.defesa)}<br>
+            Arena: ${d.arena}<br>
+            Dica: ${d.dica}
+        </div>`;
+    });
+    document.getElementById("deck").innerHTML=html;
+}
+
+// EXPLICAÇÃO DO DECK
+function explicarDeck(deck){
+    document.getElementById("explicacao").innerHTML=`
+    <h2>Como usar este deck</h2>
+    <p>
+    Este deck foi gerado de forma equilibrada, misturando ataque, defesa,
+    suporte e controle. Use primeiro as cartas defensivas para segurar o
+    inimigo e transforme a defesa em contra-ataque.
+    </p>
+    <p>
+    Evite gastar tudo no começo. Observe o deck inimigo e pressione quando
+    ele errar.
+    </p>
+    `;
+}
+</script>
+
+</body>
+</html>
